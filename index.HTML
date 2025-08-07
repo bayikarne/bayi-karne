@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bayi Yönetim Sistemi v7.0</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .version-badge {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        .tab:hover {
+            background: #e9ecef;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .data-table th {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .file-upload {
+            border: 2px dashed #3498db;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .file-upload:hover {
+            border-color: #2980b9;
+            background: #ecf0f1;
+        }
+        
+        .file-upload input {
+            display: none;
+        }
+        
+        .file-upload label {
+            cursor: pointer;
+            color: #3498db;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .search-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .report-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .item-config {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .item-config h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .debug-info {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 0.9em;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="version-badge">v7.0</div>
+
+            <h1>🏢 Bayi Yönetim Sistemi</h1>
+            <p>Gelişmiş bayi bilgileri, primler ve aktivasyon verilerini yönetin</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab" onclick="showTab('dealers')">🏢 Bayi Yönetimi</button>
+            <button class="tab" onclick="showTab('data')">📊 Veri Yükleme</button>
+            <button class="tab" onclick="showTab('items')">⚙️ Kalem Ayarları</button>
+            <button class="tab active" onclick="showTab('reports')">📈 Raporlama</button>
+            <button class="tab" onclick="showTab('admin')">🔐 Yetkili Girişi</button>
+            <button class="tab" onclick="showTab('reset')">🔄 Sıfırlama</button>
+        </div>
+        
+
+
+        <!-- Bayi Yönetimi -->
+        <div id="dealers" class="tab-content">
+            <h2>Bayi Bilgileri Yönetimi</h2>
+            
+            <!-- İstatistikler -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalDealers">0</div>
+                    <div class="stat-label">Toplam Bayi</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalPrimRecords">0</div>
+                    <div class="stat-label">Prim Kayıtları</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalActivationRecords">0</div>
+                    <div class="stat-label">Aktivasyon Kayıtları</div>
+                </div>
+            </div>
+            
+            <!-- Excel Yükleme Bölümü -->
+            <div style="background: #e8f4fd; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                <h3>📁 Excel'den Bayi Bilgileri Yükle</h3>
+                <p style="margin-bottom: 15px; color: #2c3e50;">Excel dosyanızda şu sütunlar olmalıdır: <strong>Bayi Kodu, Bayi Adı, Satış Temsilcisi, Bayi Tipi, Bayi Segmenti</strong></p>
+                
+                <div class="file-upload">
+                    <input type="file" id="dealerExcelFile" accept=".xlsx,.xls" onchange="handleDealerFileUpload(event)">
+                    <label for="dealerExcelFile">
+                        📊 Bayi bilgileri Excel dosyasını seçin (.xlsx)<br>
+                        <small>Dosya bayi kodu, adı, satış temsilcisi, tipi ve segmenti içermelidir</small>
+                    </label>
+                </div>
+                
+                <button class="btn btn-success" onclick="importDealersFromExcel()" id="importDealersBtn" style="display: none;">
+                    Bayileri İçe Aktar
+                </button>
+                <button class="btn btn-warning" onclick="clearDealerExcel()">
+                    Dosyayı Temizle
+                </button>
+            </div>
+            
+            <!-- Manuel Ekleme Bölümü -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h3>✏️ Manuel Bayi Ekleme</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Bayi Kodu</label>
+                        <input type="text" id="dealerCode" placeholder="Bayi kodunu girin">
+                    </div>
+                    <div class="form-group">
+                        <label>Bayi Adı</label>
+                        <input type="text" id="dealerName" placeholder="Bayi adını girin">
+                    </div>
+                    <div class="form-group">
+                        <label>Satış Temsilcisi</label>
+                        <input type="text" id="salesRep" placeholder="Satış temsilcisi adı">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Bayi Tipi</label>
+                        <input type="text" id="dealerType" placeholder="Bayi tipini girin">
+                    </div>
+                    <div class="form-group">
+                        <label>Bayi Segmenti</label>
+                        <input type="text" id="dealerSegment" placeholder="Bayi segmentini girin">
+                    </div>
+                </div>
+                <button class="btn" onclick="addDealer()">Bayi Ekle</button>
+                <button class="btn btn-warning" onclick="clearDealerForm()">Temizle</button>
+            </div>
+            
+            <div id="dealerMessage"></div>
+            <div id="dealerExcelPreview"></div>
+            
+            <table class="data-table" id="dealersTable">
+                <thead>
+                    <tr>
+                        <th>Bayi Kodu</th>
+                        <th>Bayi Adı</th>
+                        <th>Satış Temsilcisi</th>
+                        <th>Bayi Tipi</th>
+                        <th>Bayi Segmenti</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        
+        <!-- Veri Yükleme -->
+        <div id="data" class="tab-content">
+            <h2>Kalem Özelinde Veri Yükleme</h2>
+            
+            <!-- Prim Verileri Yükleme -->
+            <div style="background: #e8f5e8; padding: 25px; border-radius: 8px; margin-bottom: 30px;">
+                <h3>💰 Prim Verileri Yükleme (Kalem Özelinde)</h3>
+                <p style="margin-bottom: 15px; color: #2c3e50;">Her prim kalemi için ayrı Excel dosyası yükleyin. Excel dosyanızda <strong>Bayi Kodu, Bayi Adı, Prim</strong> sütunları olmalıdır.</p>
+                <div id="primItemsInfo" style="background: white; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.9rem;"></div>
+                
+                <div class="form-row" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label>Prim Kalemi Seçin</label>
+                        <select id="selectedPrimItem">
+                            <option value="">Prim kalemi seçin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Yıl Seç</label>
+                        <select id="primYear">
+                            <option value="">Yıl seç</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ay Seçin</label>
+                        <select id="primMonth">
+                            <option value="">Ay seçin</option>
+                            <option value="1">Ocak</option>
+                            <option value="2">Şubat</option>
+                            <option value="3">Mart</option>
+                            <option value="4">Nisan</option>
+                            <option value="5">Mayıs</option>
+                            <option value="6">Haziran</option>
+                            <option value="7">Temmuz</option>
+                            <option value="8">Ağustos</option>
+                            <option value="9">Eylül</option>
+                            <option value="10">Ekim</option>
+                            <option value="11">Kasım</option>
+                            <option value="12">Aralık</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="file-upload">
+                    <input type="file" id="primExcelFile" accept=".xlsx,.xls" onchange="handlePrimFileUpload(event)">
+                    <label for="primExcelFile">
+                        📊 Prim verileri Excel dosyasını seçin (.xlsx)<br>
+                        <small>Format: Bayi Kodu | Bayi Adı | Prim</small>
+                    </label>
+                </div>
+                
+                <button class="btn btn-success" onclick="importPrimData()" id="importPrimBtn" style="display: none;">
+                    Prim Verilerini İçe Aktar
+                </button>
+                <button class="btn btn-warning" onclick="clearPrimExcel()">
+                    Dosyayı Temizle
+                </button>
+                
+                <div id="primMessage"></div>
+                <div id="primExcelPreview"></div>
+            </div>
+            
+            <!-- Aktivasyon Verileri Yükleme -->
+            <div style="background: #fff3e0; padding: 25px; border-radius: 8px; margin-bottom: 30px;">
+                <h3>🎯 Aktivasyon Verileri Yükleme (Kalem Özelinde)</h3>
+                <p style="margin-bottom: 15px; color: #2c3e50;">Her aktivasyon kalemi için ayrı Excel dosyası yükleyin. Excel dosyanızda <strong>Bayi Kodu, Bayi Adı, Hedef, Gerçekleşen</strong> sütunları olmalıdır.</p>
+                <div id="aktivasyonItemsInfo" style="background: white; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.9rem;"></div>
+                
+                <div class="form-row" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label>Aktivasyon Kalemi Seçin</label>
+                        <select id="selectedAktivasyonItem">
+                            <option value="">Aktivasyon kalemi seçin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Yıl Seç</label>
+                        <select id="aktivasyonYear">
+                            <option value="">Yıl seç</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ay Seçin</label>
+                        <select id="aktivasyonMonth">
+                            <option value="">Ay seçin</option>
+                            <option value="1">Ocak</option>
+                            <option value="2">Şubat</option>
+                            <option value="3">Mart</option>
+                            <option value="4">Nisan</option>
+                            <option value="5">Mayıs</option>
+                            <option value="6">Haziran</option>
+                            <option value="7">Temmuz</option>
+                            <option value="8">Ağustos</option>
+                            <option value="9">Eylül</option>
+                            <option value="10">Ekim</option>
+                            <option value="11">Kasım</option>
+                            <option value="12">Aralık</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="file-upload">
+                    <input type="file" id="aktivasyonExcelFile" accept=".xlsx,.xls" onchange="handleAktivasyonFileUpload(event)">
+                    <label for="aktivasyonExcelFile">
+                        📊 Aktivasyon verileri Excel dosyasını seçin (.xlsx)<br>
+                        <small>Format: Bayi Kodu | Bayi Adı | Hedef | Gerçekleşen</small>
+                    </label>
+                </div>
+                
+                <button class="btn btn-success" onclick="importAktivasyonData()" id="importAktivasyonBtn" style="display: none;">
+                    Aktivasyon Verilerini İçe Aktar
+                </button>
+                <button class="btn btn-warning" onclick="clearAktivasyonExcel()">
+                    Dosyayı Temizle
+                </button>
+                
+                <div id="aktivasyonMessage"></div>
+                <div id="aktivasyonExcelPreview"></div>
+            </div>
+            
+            <!-- Veri Silme Bölümü -->
+            <div style="background: #ffe6e6; padding: 25px; border-radius: 8px; margin-bottom: 30px; border: 2px solid #ff9999;">
+                <h3>🗑️ Veri Silme (Kalem ve Dönem Özelinde)</h3>
+                <p style="margin-bottom: 15px; color: #721c24;">Belirli kalem ve dönem için yüklenen verileri silebilirsiniz. <strong>Bu işlem geri alınamaz!</strong></p>
+                
+                <div class="form-row" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label>Veri Tipi</label>
+                        <select id="deleteDataType" onchange="updateDeleteItemsList()">
+                            <option value="">Veri tipi seçin</option>
+                            <option value="prim">💰 Prim Verileri</option>
+                            <option value="aktivasyon">🎯 Aktivasyon Verileri</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Kalem Seçin</label>
+                        <select id="deleteItemSelect">
+                            <option value="">Önce veri tipi seç</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Yıl</label>
+                        <select id="deleteYear">
+                            <option value="">Yıl seç</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ay</label>
+                        <select id="deleteMonth">
+                            <option value="">Ay seçin</option>
+                            <option value="1">Ocak</option>
+                            <option value="2">Şubat</option>
+                            <option value="3">Mart</option>
+                            <option value="4">Nisan</option>
+                            <option value="5">Mayıs</option>
+                            <option value="6">Haziran</option>
+                            <option value="7">Temmuz</option>
+                            <option value="8">Ağustos</option>
+                            <option value="9">Eylül</option>
+                            <option value="10">Ekim</option>
+                            <option value="11">Kasım</option>
+                            <option value="12">Aralık</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px;">
+                    <button class="btn btn-warning" onclick="previewDataForDeletion()">🔍 Silinecek Verileri Önizle</button>
+                    <button class="btn btn-danger" onclick="deleteSelectedData()" id="confirmDeleteBtn" style="display: none;">
+                        🗑️ SEÇİLEN VERİLERİ SİL
+                    </button>
+                </div>
+                
+                <div id="deletePreview"></div>
+                <div id="deleteMessage"></div>
+            </div>
+            
+            <!-- Yüklenen Veriler Özeti -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                <h3>📋 Yüklenen Veriler Özeti</h3>
+                <div id="dataOverview"></div>
+                <button class="btn" onclick="refreshDataOverview()">Özeti Yenile</button>
+            </div>
+        </div>
+        
+        <!-- Kalem Ayarları -->
+        <div id="items" class="tab-content">
+            <h2>📋 Kalem Yönetimi</h2>
+            <p>Prim ve aktivasyon kalemlerini manuel olarak ekleyip yönetebilirsiniz:</p>
+            
+            <!-- Yeni Kalem Ekleme -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                <h3>➕ Yeni Kalem Ekle</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Kalem Adı</label>
+                        <input type="text" id="newItemName" placeholder="Kalem adını girin">
+                    </div>
+                    <div class="form-group">
+                        <label>Kalem Cinsi</label>
+                        <select id="newItemType">
+                            <option value="prim">💰 Prim</option>
+                            <option value="aktivasyon">🎯 Aktivasyon</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="addNewItem()">Kalem Ekle</button>
+                <button class="btn btn-warning" onclick="clearItemForm()">Temizle</button>
+            </div>
+            
+            <div id="itemMessage"></div>
+            
+            <!-- Mevcut Kalemler -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <!-- Prim Kalemleri -->
+                <div style="background: #e8f5e8; padding: 20px; border-radius: 8px;">
+                    <h3>💰 Prim Kalemleri</h3>
+                    <div id="primItems"></div>
+                </div>
+                
+                <!-- Aktivasyon Kalemleri -->
+                <div style="background: #fff3e0; padding: 20px; border-radius: 8px;">
+                    <h3>🎯 Aktivasyon Kalemleri</h3>
+                    <div id="aktivasyonItems"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Yetkili Girişi -->
+        <div id="admin" class="tab-content">
+            <h2>🔐 Yetkili Giriş</h2>
+            
+            <div id="adminLoginSection" style="background: #f8f9fa; padding: 30px; border-radius: 8px; text-align: center; max-width: 400px; margin: 50px auto;">
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">Yetkili Şifresi Girin</h3>
+                <p style="margin-bottom: 20px; color: #6c757d;">Bayi yönetimi, veri yükleme ve kalem ayarları için yetki gereklidir.</p>
+                
+                <div style="margin-bottom: 20px;">
+                    <input type="password" id="adminPassword" placeholder="Yetkili şifresini girin" style="text-align: center; font-size: 1.2rem; padding: 15px;">
+                </div>
+                
+                <button class="btn" onclick="adminLogin()" style="font-size: 1.1rem; padding: 15px 30px;">
+                    🔓 Yetkili Girişi Yap
+                </button>
+                
+                <div id="adminLoginMessage" style="margin-top: 20px;"></div>
+            </div>
+            
+            <div id="adminLoggedInSection" style="display: none; background: #d4edda; padding: 30px; border-radius: 8px; text-align: center; max-width: 400px; margin: 50px auto; border: 2px solid #c3e6cb;">
+                <h3 style="margin-bottom: 20px; color: #155724;">✅ Yetkili Girişi Başarılı</h3>
+                <p style="margin-bottom: 20px; color: #155724;">Artık tüm bölümlerde değişiklik yapabilirsiniz.</p>
+                
+                <button class="btn btn-warning" onclick="adminLogout()" style="font-size: 1.1rem; padding: 15px 30px;">
+                    🚪 Yetkili Kullanıcıdan Çık
+                </button>
+                
+                <div style="margin-top: 20px; font-size: 0.9rem; color: #155724;">
+                    <p><strong>Yetkili Erişim:</strong> Bayi Yönetimi, Veri Yükleme, Kalem Ayarları</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Raporlama -->
+        <div id="reports" class="tab-content active">
+            <h2>Gelişmiş Raporlama ve Arama</h2>
+            
+            <div class="search-box">
+                <div class="report-filters">
+                    <div class="form-group">
+                        <label>Bayi Kodu Ara</label>
+                        <input type="text" id="searchDealerCode" placeholder="Bayi kodunu girin" list="dealerCodesList">
+                        <datalist id="dealerCodesList"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>Rapor Tipi</label>
+                        <select id="reportType">
+                            <option value="monthly">Aylık Rapor</option>
+                            <option value="yearly">Yıllık Rapor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Yıl</label>
+                        <select id="reportYear"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ay (Aylık rapor için)</label>
+                        <select id="reportMonth">
+                            <option value="">Tüm Aylar</option>
+                            <option value="1">Ocak</option>
+                            <option value="2">Şubat</option>
+                            <option value="3">Mart</option>
+                            <option value="4">Nisan</option>
+                            <option value="5">Mayıs</option>
+                            <option value="6">Haziran</option>
+                            <option value="7">Temmuz</option>
+                            <option value="8">Ağustos</option>
+                            <option value="9">Eylül</option>
+                            <option value="10">Ekim</option>
+                            <option value="11">Kasım</option>
+                            <option value="12">Aralık</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn" onclick="generateReport()">Rapor Oluştur</button>
+                <button class="btn btn-success" onclick="exportReport()">Excel'e Aktar</button>
+                <button class="btn btn-warning" onclick="debugReport()">🔍 Debug Bilgisi</button>
+                <button class="btn" onclick="showAllDealerCodes()" style="background: linear-gradient(135deg, #17a2b8, #138496);">📋 Tüm Bayi Kodları</button>
+            </div>
+            
+            <div id="reportResults"></div>
+        </div>
+        
+        <!-- Sıfırlama -->
+        <div id="reset" class="tab-content">
+            <h2>🔄 Sistem Sıfırlama</h2>
+            
+            <div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                <h3 style="color: #856404; margin-bottom: 15px;">⚠️ DİKKAT!</h3>
+                <p style="color: #856404; margin-bottom: 10px;">Bu işlem aşağıdaki tüm verileri kalıcı olarak silecektir:</p>
+                <ul style="color: #856404; margin-left: 20px;">
+                    <li>Tüm bayi bilgileri</li>
+                    <li>Yüklenen Excel verileri (primler ve aktivasyonlar)</li>
+                    <li>Kalem ayarları (varsayılan değerlere döner)</li>
+                </ul>
+                <p style="color: #856404; margin-top: 15px;"><strong>Bu işlem geri alınamaz!</strong></p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 30px; border-radius: 8px; text-align: center;">
+                <h3 style="margin-bottom: 20px;">Sıfırlama Şifresi</h3>
+                <p style="margin-bottom: 20px; color: #6c757d;">Sistemi sıfırlamak için şifreyi girin:</p>
+                
+                <div style="max-width: 300px; margin: 0 auto;">
+                    <input type="password" id="resetPassword" placeholder="Sıfırlama şifresini girin" style="margin-bottom: 20px; text-align: center; font-size: 1.2rem;">
+                    <br>
+                    <button class="btn btn-danger" onclick="performReset()" style="font-size: 1.1rem; padding: 15px 30px;">
+                        🗑️ SİSTEMİ SIFIRLA
+                    </button>
+                </div>
+                
+                <div id="resetMessage" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Veri depolama
+        let dealers = JSON.parse(localStorage.getItem('dealers')) || [];
+        let primData = JSON.parse(localStorage.getItem('primData')) || [];
+        let aktivasyonData = JSON.parse(localStorage.getItem('aktivasyonData')) || [];
+        let itemNames = JSON.parse(localStorage.getItem('itemNames')) || [];
+        let dealerExcelData = [];
+        let primExcelData = [];
+        let aktivasyonExcelData = [];
+        
+        // Yetkilendirme sistemi
+        let isAdminLoggedIn = localStorage.getItem('isAdminLoggedIn') === 'true' || false;
+        
+        // Kalem sistemi - artık sınırsız ve manuel
+        let itemDefinitions = JSON.parse(localStorage.getItem('itemDefinitions')) || [];
+        
+        // Varsayılan kalemler (ilk kurulum için)
+        if (itemDefinitions.length === 0) {
+            itemDefinitions = [
+                { id: 1, name: 'Temel Prim', type: 'prim' },
+                { id: 2, name: 'Performans Primi', type: 'prim' },
+                { id: 3, name: 'Yeni Müşteri Aktivasyonu', type: 'aktivasyon' },
+                { id: 4, name: 'Ürün Aktivasyonu', type: 'aktivasyon' }
+            ];
+            localStorage.setItem('itemDefinitions', JSON.stringify(itemDefinitions));
+        }
+        
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDealers();
+            setupItemsConfig();
+            setupYearOptions();
+            setupDataYearOptions();
+            refreshDataOverview();
+            updateStats();
+            updateItemsInfo();
+            updateDealerCodesList();
+            updateAdminStatus();
+            applyPermissions();
+        });
+        
+        // Yetkili giriş fonksiyonları
+        function adminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            const correctPassword = 'BTR';
+            
+            if (password !== correctPassword) {
+                showMessage('adminLoginMessage', 'Hatalı şifre! Lütfen doğru şifreyi girin.', 'error');
+                document.getElementById('adminPassword').value = '';
+                return;
+            }
+            
+            isAdminLoggedIn = true;
+            localStorage.setItem('isAdminLoggedIn', 'true');
+            updateAdminStatus();
+            applyPermissions();
+            showMessage('adminLoginMessage', '✅ Yetkili girişi başarılı! Artık tüm bölümlerde değişiklik yapabilirsiniz.', 'success');
+            
+            // 2 saniye sonra bayi yönetimi sekmesine geç
+            setTimeout(() => {
+                showTab('dealers');
+                document.querySelector('.tab').click();
+            }, 2000);
+        }
+        
+        function adminLogout() {
+            if (confirm('Yetkili kullanıcıdan çıkmak istediğinizden emin misiniz?\n\nPersonel yetkilerine döneceksiniz.')) {
+                isAdminLoggedIn = false;
+                localStorage.setItem('isAdminLoggedIn', 'false');
+                updateAdminStatus();
+                applyPermissions();
+                
+                // Raporlama sekmesine geç
+                showTab('reports');
+                document.querySelectorAll('.tab')[3].click();
+            }
+        }
+        
+        function updateAdminStatus() {
+            const loginSection = document.getElementById('adminLoginSection');
+            const loggedInSection = document.getElementById('adminLoggedInSection');
+            
+            if (isAdminLoggedIn) {
+                loginSection.style.display = 'none';
+                loggedInSection.style.display = 'block';
+            } else {
+                loginSection.style.display = 'block';
+                loggedInSection.style.display = 'none';
+                document.getElementById('adminPassword').value = '';
+            }
+        }
+        
+        function applyPermissions() {
+            // Personel yetkisi: Sadece raporlama erişilebilir, diğer bölümler görülebilir ama değiştirilemez
+            const restrictedSections = ['dealers', 'data', 'items', 'reset'];
+            
+            restrictedSections.forEach(sectionId => {
+                const section = document.getElementById(sectionId);
+                if (!section) return;
+                
+                // Tüm input, button, select elementlerini bul
+                const interactiveElements = section.querySelectorAll('input, button, select, textarea');
+                
+                interactiveElements.forEach(element => {
+                    if (isAdminLoggedIn) {
+                        // Yetkili giriş yapılmışsa tüm elementleri etkinleştir
+                        element.disabled = false;
+                        element.style.opacity = '1';
+                        element.style.cursor = 'pointer';
+                    } else {
+                        // Personel yetkisi: elementleri devre dışı bırak
+                        element.disabled = true;
+                        element.style.opacity = '0.5';
+                        element.style.cursor = 'not-allowed';
+                    }
+                });
+                
+                // Personel yetkisi uyarısı ekle/kaldır
+                let warningDiv = section.querySelector('.staff-permission-warning');
+                
+                if (!isAdminLoggedIn) {
+                    if (!warningDiv) {
+                        warningDiv = document.createElement('div');
+                        warningDiv.className = 'staff-permission-warning';
+                        warningDiv.style.cssText = `
+                            background: #fff3cd;
+                            border: 1px solid #ffeaa7;
+                            color: #856404;
+                            padding: 15px;
+                            border-radius: 8px;
+                            margin-bottom: 20px;
+                            text-align: center;
+                        `;
+                        warningDiv.innerHTML = `
+                            <h4 style="margin-bottom: 10px;">👥 Personel Yetkisi</h4>
+                            <p style="margin-bottom: 10px;">Bu bölümü görüntüleyebilirsiniz ancak değişiklik yapamazsınız.</p>
+                            <p><strong>Değişiklik yapmak için:</strong> <a href="#" onclick="showTab('admin')" style="color: #856404; text-decoration: underline;">🔐 Yetkili Girişi</a> yapın.</p>
+                        `;
+                        section.insertBefore(warningDiv, section.firstChild.nextSibling);
+                    }
+                } else {
+                    if (warningDiv) {
+                        warningDiv.remove();
+                    }
+                }
+            });
+        }
+        
+        // İstatistikleri güncelle
+        function updateStats() {
+            document.getElementById('totalDealers').textContent = dealers.length;
+            document.getElementById('totalPrimRecords').textContent = primData.length;
+            document.getElementById('totalActivationRecords').textContent = aktivasyonData.length;
+        }
+        
+        // Şifre kontrolü kaldırıldı
+        
+        // Çıkış fonksiyonu kaldırıldı
+        
+        // Tab değiştirme
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Event target kontrolü
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // Programatik çağrılarda doğru tab'ı bul
+                const tabs = document.querySelectorAll('.tab');
+                const tabTexts = ['dealers', 'data', 'items', 'reports', 'admin', 'reset'];
+                const tabIndex = tabTexts.indexOf(tabName);
+                if (tabIndex !== -1 && tabs[tabIndex]) {
+                    tabs[tabIndex].classList.add('active');
+                }
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+            
+            // Tab değiştiğinde izinleri yeniden uygula
+            setTimeout(() => {
+                applyPermissions();
+            }, 100);
+        }
+        
+        // Bayi ekleme
+        function addDealer() {
+            const code = document.getElementById('dealerCode').value.trim();
+            const name = document.getElementById('dealerName').value.trim();
+            const salesRep = document.getElementById('salesRep').value.trim();
+            const type = document.getElementById('dealerType').value;
+            const segment = document.getElementById('dealerSegment').value;
+            
+            if (!code || !name || !salesRep || !type.trim() || !segment.trim()) {
+                showMessage('dealerMessage', 'Lütfen tüm alanları doldurun!', 'error');
+                return;
+            }
+            
+            // Bayi kodu kontrolü
+            if (dealers.find(d => d.code === code)) {
+                showMessage('dealerMessage', 'Bu bayi kodu zaten mevcut!', 'error');
+                return;
+            }
+            
+            const dealer = { code, name, salesRep, type, segment };
+            dealers.push(dealer);
+            localStorage.setItem('dealers', JSON.stringify(dealers));
+            
+            loadDealers();
+            clearDealerForm();
+            updateStats();
+            showMessage('dealerMessage', 'Bayi başarıyla eklendi!', 'success');
+        }
+        
+        // Bayi silme
+        function deleteDealer(code) {
+            if (confirm('Bu bayiyi silmek istediğinizden emin misiniz?')) {
+                dealers = dealers.filter(d => d.code !== code);
+                localStorage.setItem('dealers', JSON.stringify(dealers));
+                loadDealers();
+                updateStats();
+                showMessage('dealerMessage', 'Bayi silindi!', 'success');
+            }
+        }
+        
+        // Bayi listesini yükleme
+        function loadDealers() {
+            const tbody = document.querySelector('#dealersTable tbody');
+            tbody.innerHTML = '';
+            
+            dealers.forEach(dealer => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${dealer.code}</td>
+                    <td>${dealer.name}</td>
+                    <td>${dealer.salesRep}</td>
+                    <td>${dealer.type}</td>
+                    <td>${dealer.segment}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteDealer('${dealer.code}')">Sil</button>
+                    </td>
+                `;
+            });
+        }
+        
+        // Form temizleme
+        function clearDealerForm() {
+            document.getElementById('dealerCode').value = '';
+            document.getElementById('dealerName').value = '';
+            document.getElementById('salesRep').value = '';
+            document.getElementById('dealerType').value = '';
+            document.getElementById('dealerSegment').value = '';
+        }
+        
+        // Bayi Excel dosya yükleme
+        function handleDealerFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    dealerExcelData = jsonData;
+                    
+                    showDealerExcelPreview(jsonData);
+                    document.getElementById('importDealersBtn').style.display = 'inline-block';
+                    showMessage('dealerMessage', `${jsonData.length} bayi verisi yüklendi. Önizlemeyi kontrol edin ve "Bayileri İçe Aktar" butonuna tıklayın.`, 'success');
+                } catch (error) {
+                    showMessage('dealerMessage', 'Dosya okuma hatası: ' + error.message, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // Bayi Excel önizleme
+        function showDealerExcelPreview(data) {
+            const preview = document.getElementById('dealerExcelPreview');
+            if (data.length === 0) {
+                preview.innerHTML = '<p>Veri bulunamadı.</p>';
+                return;
+            }
+            
+            const headers = Object.keys(data[0]);
+            let html = '<div style="background: white; padding: 20px; border-radius: 8px; margin-top: 20px;">';
+            html += '<h3>📋 Bayi Verisi Önizleme (İlk 5 satır)</h3>';
+            html += '<table class="data-table"><thead><tr>';
+            headers.forEach(header => html += `<th>${header}</th>`);
+            html += '</tr></thead><tbody>';
+            
+            data.slice(0, 5).forEach(row => {
+                html += '<tr>';
+                headers.forEach(header => html += `<td>${row[header] || ''}</td>`);
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table></div>';
+            preview.innerHTML = html;
+        }
+        
+        // Excel'den bayileri içe aktarma
+        function importDealersFromExcel() {
+            if (dealerExcelData.length === 0) {
+                showMessage('dealerMessage', 'Önce bir Excel dosyası yükleyin!', 'error');
+                return;
+            }
+            
+            // Eski verileri temizle
+            dealers = [];
+            
+            let importedCount = 0;
+            let skippedCount = 0;
+            let errors = [];
+            
+            dealerExcelData.forEach((row, index) => {
+                try {
+                    // Farklı sütun isimlerini kontrol et
+                    const code = row['Bayi Kodu'] || row['BayiKodu'] || row['bayi_kodu'] || row['Dealer Code'] || row['Code'];
+                    const name = row['Bayi Adı'] || row['Bayi Adi'] || row['BayiAdi'] || row['bayi_adi'] || row['Dealer Name'] || row['Name'];
+                    const salesRep = row['Satış Temsilcisi'] || row['Satis Temsilcisi'] || row['SatisTemsilcisi'] || row['satis_temsilcisi'] || row['Sales Rep'] || row['Representative'];
+                    const type = row['Bayi Tipi'] || row['Bayi Tip'] || row['BayiTipi'] || row['bayi_tipi'] || row['Dealer Type'] || row['Type'];
+                    const segment = row['Bayi Segmenti'] || row['BayiSegmenti'] || row['bayi_segmenti'] || row['Dealer Segment'] || row['Segment'];
+                    
+                    if (!code || !name) {
+                        errors.push(`Satır ${index + 2}: Bayi kodu veya adı eksik`);
+                        return;
+                    }
+                    
+                    // Mevcut bayi kontrolü (Excel içinde tekrar kontrolü)
+                    if (dealers.find(d => d.code === code)) {
+                        skippedCount++;
+                        return;
+                    }
+                    
+                    const dealer = {
+                        code: code.toString().trim(),
+                        name: name.toString().trim(),
+                        salesRep: (salesRep || '').toString().trim(),
+                        type: (type || '').toString().trim(),
+                        segment: (segment || '').toString().trim()
+                    };
+                    
+                    dealers.push(dealer);
+                    importedCount++;
+                } catch (error) {
+                    errors.push(`Satır ${index + 2}: ${error.message}`);
+                }
+            });
+            
+            localStorage.setItem('dealers', JSON.stringify(dealers));
+            loadDealers();
+            updateStats();
+            
+            let message = `✅ Eski veriler temizlendi ve ${importedCount} bayi başarıyla içe aktarıldı.`;
+            if (skippedCount > 0) {
+                message += ` ${skippedCount} tekrar eden bayi atlandı.`;
+            }
+            if (errors.length > 0) {
+                message += `\n⚠️ ${errors.length} hatalar:\n${errors.slice(0, 5).join('\n')}`;
+                if (errors.length > 5) {
+                    message += `\n... ve ${errors.length - 5} hata daha`;
+                }
+            }
+            
+            showMessage('dealerMessage', message, importedCount > 0 ? 'success' : 'error');
+            
+            // Başarılı içe aktarma sonrası temizle
+            if (importedCount > 0) {
+                clearDealerExcel();
+            }
+        }
+        
+        // Bayi Excel verilerini temizleme
+        function clearDealerExcel() {
+            dealerExcelData = [];
+            document.getElementById('dealerExcelFile').value = '';
+            document.getElementById('dealerExcelPreview').innerHTML = '';
+            document.getElementById('importDealersBtn').style.display = 'none';
+        }
+        
+        // Prim Excel dosya yükleme
+        function handlePrimFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    primExcelData = jsonData;
+                    
+                    showPrimExcelPreview(jsonData);
+                    document.getElementById('importPrimBtn').style.display = 'inline-block';
+                    showMessage('primMessage', `${jsonData.length} prim verisi yüklendi. Yıl ve ay seçip "Prim Verilerini İçe Aktar" butonuna tıklayın.`, 'success');
+                } catch (error) {
+                    showMessage('primMessage', 'Dosya okuma hatası: ' + error.message, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // Aktivasyon Excel dosya yükleme
+        function handleAktivasyonFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    aktivasyonExcelData = jsonData;
+                    
+                    showAktivasyonExcelPreview(jsonData);
+                    document.getElementById('importAktivasyonBtn').style.display = 'inline-block';
+                    showMessage('aktivasyonMessage', `${jsonData.length} aktivasyon verisi yüklendi. Yıl ve ay seçip "Aktivasyon Verilerini İçe Aktar" butonuna tıklayın.`, 'success');
+                } catch (error) {
+                    showMessage('aktivasyonMessage', 'Dosya okuma hatası: ' + error.message, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // Prim Excel önizleme
+        function showPrimExcelPreview(data) {
+            const preview = document.getElementById('primExcelPreview');
+            if (data.length === 0) {
+                preview.innerHTML = '<p>Veri bulunamadı.</p>';
+                return;
+            }
+            
+            const headers = Object.keys(data[0]);
+            let html = '<div style="background: white; padding: 20px; border-radius: 8px; margin-top: 20px;">';
+            html += '<h3>📋 Prim Verisi Önizleme (İlk 5 satır)</h3>';
+            html += '<table class="data-table"><thead><tr>';
+            headers.forEach(header => html += `<th>${header}</th>`);
+            html += '</tr></thead><tbody>';
+            
+            data.slice(0, 5).forEach(row => {
+                html += '<tr>';
+                headers.forEach(header => html += `<td>${row[header] || ''}</td>`);
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table></div>';
+            preview.innerHTML = html;
+        }
+        
+        // Aktivasyon Excel önizleme
+        function showAktivasyonExcelPreview(data) {
+            const preview = document.getElementById('aktivasyonExcelPreview');
+            if (data.length === 0) {
+                preview.innerHTML = '<p>Veri bulunamadı.</p>';
+                return;
+            }
+            
+            const headers = Object.keys(data[0]);
+            let html = '<div style="background: white; padding: 20px; border-radius: 8px; margin-top: 20px;">';
+            html += '<h3>📋 Aktivasyon Verisi Önizleme (İlk 5 satır)</h3>';
+            html += '<table class="data-table"><thead><tr>';
+            headers.forEach(header => html += `<th>${header}</th>`);
+            html += '</tr></thead><tbody>';
+            
+            data.slice(0, 5).forEach(row => {
+                html += '<tr>';
+                headers.forEach(header => html += `<td>${row[header] || ''}</td>`);
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table></div>';
+            preview.innerHTML = html;
+        }
+        
+        // Veri yükleme yıl seçenekleri
+        function setupDataYearOptions() {
+            const currentYear = new Date().getFullYear();
+            const yearSelects = ['primYear', 'aktivasyonYear', 'deleteYear'];
+            
+            yearSelects.forEach(selectId => {
+                const yearSelect = document.getElementById(selectId);
+                yearSelect.innerHTML = '<option value="">Yıl seç</option>';
+                
+                for (let year = currentYear - 5; year <= currentYear + 2; year++) {
+                    const option = document.createElement('option');
+                    option.value = year;
+                    option.textContent = year;
+                    if (year === currentYear && selectId !== 'deleteYear') option.selected = true;
+                    yearSelect.appendChild(option);
+                }
+            });
+        }
+        
+        // Prim verilerini içe aktarma
+        function importPrimData() {
+            const selectedItemId = document.getElementById('selectedPrimItem').value;
+            const year = document.getElementById('primYear').value;
+            const month = document.getElementById('primMonth').value;
+            
+            if (!selectedItemId) {
+                showMessage('primMessage', 'Lütfen prim kalemi seçin!', 'error');
+                return;
+            }
+            
+            if (!year || !month) {
+                showMessage('primMessage', 'Lütfen yıl ve ay seçin!', 'error');
+                return;
+            }
+            
+            if (primExcelData.length === 0) {
+                showMessage('primMessage', 'Önce bir Excel dosyası yükleyin!', 'error');
+                return;
+            }
+            
+            const selectedItem = itemDefinitions.find(item => item.id == selectedItemId);
+            if (!selectedItem) {
+                showMessage('primMessage', 'Seçilen kalem bulunamadı!', 'error');
+                return;
+            }
+            
+            let importedCount = 0;
+            let updatedCount = 0;
+            let errors = [];
+            
+            primExcelData.forEach((row, index) => {
+                try {
+                    const dealerCode = row['Bayi Kodu'] || row['BayiKodu'] || row['bayi_kodu'] || row['Dealer Code'] || row['Code'];
+                    const dealerName = row['Bayi Adı'] || row['Bayi Adi'] || row['BayiAdi'] || row['bayi_adi'] || row['Dealer Name'] || row['Name'];
+                    const primValue = row['Prim'] || row['prim'] || row['PRIM'] || row['Tutar'] || row['tutar'] || row['Amount'] || 0;
+                    
+                    if (!dealerCode) {
+                        errors.push(`Satır ${index + 2}: Bayi kodu eksik`);
+                        return;
+                    }
+                    
+                    // Mevcut kaydı bul veya yeni oluştur
+                    let existingRecord = primData.find(record => 
+                        record.dealerCode.toString().trim() === dealerCode.toString().trim() && 
+                        record.year == year && 
+                        record.month == month && 
+                        record.type === 'prim'
+                    );
+                    
+                    if (existingRecord) {
+                        // Mevcut kayıtta bu kalemi güncelle
+                        existingRecord.data[`item_${selectedItemId}`] = parseFloat(primValue) || 0;
+                        updatedCount++;
+                    } else {
+                        // Yeni kayıt oluştur
+                        const primRecord = {
+                            dealerCode: dealerCode.toString().trim(),
+                            dealerName: dealerName ? dealerName.toString().trim() : '',
+                            year: parseInt(year),
+                            month: parseInt(month),
+                            type: 'prim',
+                            data: {}
+                        };
+                        
+                        // Sadece seçilen kalemi ekle
+                        primRecord.data[`item_${selectedItemId}`] = parseFloat(primValue) || 0;
+                        
+                        primData.push(primRecord);
+                        importedCount++;
+                    }
+                } catch (error) {
+                    errors.push(`Satır ${index + 2}: ${error.message}`);
+                }
+            });
+            
+            localStorage.setItem('primData', JSON.stringify(primData));
+            updateStats();
+            
+            let message = `✅ "${selectedItem.name}" kalemi için ${year}/${month} dönemi:\n`;
+            message += `• ${importedCount} yeni kayıt eklendi\n`;
+            message += `• ${updatedCount} mevcut kayıt güncellendi`;
+            
+            if (errors.length > 0) {
+                message += `\n⚠️ ${errors.length} hata:\n${errors.slice(0, 3).join('\n')}`;
+                if (errors.length > 3) {
+                    message += `\n... ve ${errors.length - 3} hata daha`;
+                }
+            }
+            
+            showMessage('primMessage', message, (importedCount > 0 || updatedCount > 0) ? 'success' : 'error');
+            
+            if (importedCount > 0 || updatedCount > 0) {
+                clearPrimExcel();
+                refreshDataOverview();
+                updateDealerCodesList();
+            }
+        }
+        
+        // Aktivasyon verilerini içe aktarma
+        function importAktivasyonData() {
+            const selectedItemId = document.getElementById('selectedAktivasyonItem').value;
+            const year = document.getElementById('aktivasyonYear').value;
+            const month = document.getElementById('aktivasyonMonth').value;
+            
+            if (!selectedItemId) {
+                showMessage('aktivasyonMessage', 'Lütfen aktivasyon kalemi seçin!', 'error');
+                return;
+            }
+            
+            if (!year || !month) {
+                showMessage('aktivasyonMessage', 'Lütfen yıl ve ay seçin!', 'error');
+                return;
+            }
+            
+            if (aktivasyonExcelData.length === 0) {
+                showMessage('aktivasyonMessage', 'Önce bir Excel dosyası yükleyin!', 'error');
+                return;
+            }
+            
+            const selectedItem = itemDefinitions.find(item => item.id == selectedItemId);
+            if (!selectedItem) {
+                showMessage('aktivasyonMessage', 'Seçilen kalem bulunamadı!', 'error');
+                return;
+            }
+            
+            let importedCount = 0;
+            let updatedCount = 0;
+            let errors = [];
+            
+            aktivasyonExcelData.forEach((row, index) => {
+                try {
+                    const dealerCode = row['Bayi Kodu'] || row['BayiKodu'] || row['bayi_kodu'] || row['Dealer Code'] || row['Code'];
+                    const dealerName = row['Bayi Adı'] || row['Bayi Adi'] || row['BayiAdi'] || row['bayi_adi'] || row['Dealer Name'] || row['Name'];
+                    const hedef = row['Hedef'] || row['hedef'] || row['HEDEF'] || row['Target'] || row['target'] || 0;
+                    const gerceklesen = row['Gerçekleşen'] || row['Gerceklesen'] || row['gerceklesen'] || row['GERCEKLESEN'] || row['Actual'] || row['actual'] || 0;
+                    
+                    if (!dealerCode) {
+                        errors.push(`Satır ${index + 2}: Bayi kodu eksik`);
+                        return;
+                    }
+                    
+                    // Mevcut kaydı bul veya yeni oluştur
+                    let existingRecord = aktivasyonData.find(record => 
+                        record.dealerCode.toString().trim() === dealerCode.toString().trim() && 
+                        record.year == year && 
+                        record.month == month && 
+                        record.type === 'aktivasyon'
+                    );
+                    
+                    if (existingRecord) {
+                        // Mevcut kayıtta bu kalemi güncelle
+                        existingRecord.data[`item_${selectedItemId}_hedef`] = parseFloat(hedef) || 0;
+                        existingRecord.data[`item_${selectedItemId}_gerceklesen`] = parseFloat(gerceklesen) || 0;
+                        updatedCount++;
+                    } else {
+                        // Yeni kayıt oluştur
+                        const aktivasyonRecord = {
+                            dealerCode: dealerCode.toString().trim(),
+                            dealerName: dealerName ? dealerName.toString().trim() : '',
+                            year: parseInt(year),
+                            month: parseInt(month),
+                            type: 'aktivasyon',
+                            data: {}
+                        };
+                        
+                        // Sadece seçilen kalemi ekle (hedef ve gerçekleşen)
+                        aktivasyonRecord.data[`item_${selectedItemId}_hedef`] = parseFloat(hedef) || 0;
+                        aktivasyonRecord.data[`item_${selectedItemId}_gerceklesen`] = parseFloat(gerceklesen) || 0;
+                        
+                        aktivasyonData.push(aktivasyonRecord);
+                        importedCount++;
+                    }
+                } catch (error) {
+                    errors.push(`Satır ${index + 2}: ${error.message}`);
+                }
+            });
+            
+            localStorage.setItem('aktivasyonData', JSON.stringify(aktivasyonData));
+            updateStats();
+            
+            let message = `✅ "${selectedItem.name}" kalemi için ${year}/${month} dönemi:\n`;
+            message += `• ${importedCount} yeni kayıt eklendi\n`;
+            message += `• ${updatedCount} mevcut kayıt güncellendi`;
+            
+            if (errors.length > 0) {
+                message += `\n⚠️ ${errors.length} hata:\n${errors.slice(0, 3).join('\n')}`;
+                if (errors.length > 3) {
+                    message += `\n... ve ${errors.length - 3} hata daha`;
+                }
+            }
+            
+            showMessage('aktivasyonMessage', message, (importedCount > 0 || updatedCount > 0) ? 'success' : 'error');
+            
+            if (importedCount > 0 || updatedCount > 0) {
+                clearAktivasyonExcel();
+                refreshDataOverview();
+                updateDealerCodesList();
+            }
+        }
+        
+        // Prim Excel verilerini temizleme
+        function clearPrimExcel() {
+            primExcelData = [];
+            document.getElementById('primExcelFile').value = '';
+            document.getElementById('primExcelPreview').innerHTML = '';
+            document.getElementById('importPrimBtn').style.display = 'none';
+        }
+        
+        // Aktivasyon Excel verilerini temizleme
+        function clearAktivasyonExcel() {
+            aktivasyonExcelData = [];
+            document.getElementById('aktivasyonExcelFile').value = '';
+            document.getElementById('aktivasyonExcelPreview').innerHTML = '';
+            document.getElementById('importAktivasyonBtn').style.display = 'none';
+        }
+        
+        // Veri özeti yenileme
+        function refreshDataOverview() {
+            const overview = document.getElementById('dataOverview');
+            
+            // Prim verileri özeti
+            const primSummary = {};
+            primData.forEach(item => {
+                const key = `${item.year}-${item.month}`;
+                if (!primSummary[key]) primSummary[key] = 0;
+                primSummary[key]++;
+            });
+            
+            // Aktivasyon verileri özeti
+            const aktivasyonSummary = {};
+            aktivasyonData.forEach(item => {
+                const key = `${item.year}-${item.month}`;
+                if (!aktivasyonSummary[key]) aktivasyonSummary[key] = 0;
+                aktivasyonSummary[key]++;
+            });
+            
+            let html = '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">';
+            
+            // Prim özeti
+            html += '<div style="background: #e8f5e8; padding: 15px; border-radius: 8px;">';
+            html += '<h4>💰 Prim Verileri</h4>';
+            if (Object.keys(primSummary).length === 0) {
+                html += '<p>Henüz prim verisi yüklenmemiş.</p>';
+            } else {
+                Object.keys(primSummary).sort().forEach(key => {
+                    const [year, month] = key.split('-');
+                    html += `<p>${year}/${month}: ${primSummary[key]} bayi</p>`;
+                });
+            }
+            html += '</div>';
+            
+            // Aktivasyon özeti
+            html += '<div style="background: #fff3e0; padding: 15px; border-radius: 8px;">';
+            html += '<h4>🎯 Aktivasyon Verileri</h4>';
+            if (Object.keys(aktivasyonSummary).length === 0) {
+                html += '<p>Henüz aktivasyon verisi yüklenmemiş.</p>';
+            } else {
+                Object.keys(aktivasyonSummary).sort().forEach(key => {
+                    const [year, month] = key.split('-');
+                    html += `<p>${year}/${month}: ${aktivasyonSummary[key]} bayi</p>`;
+                });
+            }
+            html += '</div>';
+            
+            html += '</div>';
+            overview.innerHTML = html;
+        }
+        
+        // Kalem yönetimi fonksiyonları
+        function setupItemsConfig() {
+            loadItemsList();
+        }
+        
+        // Yeni kalem ekleme
+        function addNewItem() {
+            const name = document.getElementById('newItemName').value.trim();
+            const type = document.getElementById('newItemType').value;
+            
+            if (!name) {
+                showMessage('itemMessage', 'Lütfen kalem adını girin!', 'error');
+                return;
+            }
+            
+            // Aynı isimde kalem kontrolü
+            if (itemDefinitions.find(item => item.name.toLowerCase() === name.toLowerCase())) {
+                showMessage('itemMessage', 'Bu isimde bir kalem zaten mevcut!', 'error');
+                return;
+            }
+            
+            const newId = Math.max(...itemDefinitions.map(item => item.id), 0) + 1;
+            const newItem = {
+                id: newId,
+                name: name,
+                type: type
+            };
+            
+            itemDefinitions.push(newItem);
+            localStorage.setItem('itemDefinitions', JSON.stringify(itemDefinitions));
+            
+            clearItemForm();
+            loadItemsList();
+            updateItemsInfo();
+            showMessage('itemMessage', `${type === 'prim' ? '💰' : '🎯'} "${name}" kalemi başarıyla eklendi!`, 'success');
+        }
+        
+        // Kalem silme
+        function deleteItem(itemId) {
+            const item = itemDefinitions.find(i => i.id === itemId);
+            if (!item) return;
+            
+            if (confirm(`"${item.name}" kalemini silmek istediğinizden emin misiniz?\n\nBu kalemle ilgili tüm veriler de silinecektir!`)) {
+                // Kalem tanımını sil
+                itemDefinitions = itemDefinitions.filter(i => i.id !== itemId);
+                localStorage.setItem('itemDefinitions', JSON.stringify(itemDefinitions));
+                
+                // İlgili verileri temizle
+                const itemKey = `item_${itemId}`;
+                primData.forEach(record => {
+                    if (record.data[itemKey]) {
+                        delete record.data[itemKey];
+                    }
+                });
+                aktivasyonData.forEach(record => {
+                    if (record.data[itemKey]) {
+                        delete record.data[itemKey];
+                    }
+                });
+                
+                localStorage.setItem('primData', JSON.stringify(primData));
+                localStorage.setItem('aktivasyonData', JSON.stringify(aktivasyonData));
+                
+                loadItemsList();
+                updateItemsInfo();
+                showMessage('itemMessage', `"${item.name}" kalemi silindi!`, 'success');
+            }
+        }
+        
+        // Kalem düzenleme
+        function editItem(itemId) {
+            const item = itemDefinitions.find(i => i.id === itemId);
+            if (!item) return;
+            
+            const newName = prompt(`"${item.name}" kaleminin yeni adını girin:`, item.name);
+            if (!newName || newName.trim() === '') return;
+            
+            const trimmedName = newName.trim();
+            
+            // Aynı isimde başka kalem kontrolü
+            if (itemDefinitions.find(i => i.id !== itemId && i.name.toLowerCase() === trimmedName.toLowerCase())) {
+                alert('Bu isimde başka bir kalem zaten mevcut!');
+                return;
+            }
+            
+            item.name = trimmedName;
+            localStorage.setItem('itemDefinitions', JSON.stringify(itemDefinitions));
+            
+            loadItemsList();
+            updateItemsInfo();
+            showMessage('itemMessage', `Kalem adı "${trimmedName}" olarak güncellendi!`, 'success');
+        }
+        
+        // Kalem listesini yükleme
+        function loadItemsList() {
+            const primContainer = document.getElementById('primItems');
+            const aktivasyonContainer = document.getElementById('aktivasyonItems');
+            
+            const primItems = itemDefinitions.filter(item => item.type === 'prim');
+            const aktivasyonItems = itemDefinitions.filter(item => item.type === 'aktivasyon');
+            
+            // Prim kalemleri
+            if (primItems.length === 0) {
+                primContainer.innerHTML = '<p style="color: #666; font-style: italic;">Henüz prim kalemi eklenmemiş.</p>';
+            } else {
+                primContainer.innerHTML = primItems.map(item => `
+                    <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>${item.name}</strong>
+                            <small style="display: block; color: #666;">ID: ${item.id}</small>
+                        </div>
+                        <div>
+                            <button class="btn" onclick="editItem(${item.id})" style="padding: 5px 10px; margin-right: 5px; font-size: 0.9rem;">✏️ Düzenle</button>
+                            <button class="btn btn-danger" onclick="deleteItem(${item.id})" style="padding: 5px 10px; font-size: 0.9rem;">🗑️ Sil</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // Aktivasyon kalemleri
+            if (aktivasyonItems.length === 0) {
+                aktivasyonContainer.innerHTML = '<p style="color: #666; font-style: italic;">Henüz aktivasyon kalemi eklenmemiş.</p>';
+            } else {
+                aktivasyonContainer.innerHTML = aktivasyonItems.map(item => `
+                    <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>${item.name}</strong>
+                            <small style="display: block; color: #666;">ID: ${item.id}</small>
+                        </div>
+                        <div>
+                            <button class="btn" onclick="editItem(${item.id})" style="padding: 5px 10px; margin-right: 5px; font-size: 0.9rem;">✏️ Düzenle</button>
+                            <button class="btn btn-danger" onclick="deleteItem(${item.id})" style="padding: 5px 10px; font-size: 0.9rem;">🗑️ Sil</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // Kalem formu temizleme
+        function clearItemForm() {
+            document.getElementById('newItemName').value = '';
+            document.getElementById('newItemType').value = 'prim';
+        }
+        
+        // Kalem bilgilerini güncelleme
+        function updateItemsInfo() {
+            const primItems = itemDefinitions.filter(item => item.type === 'prim');
+            const aktivasyonItems = itemDefinitions.filter(item => item.type === 'aktivasyon');
+            
+            // Prim kalemleri bilgisi
+            const primInfo = document.getElementById('primItemsInfo');
+            if (primItems.length === 0) {
+                primInfo.innerHTML = '<strong>⚠️ Henüz prim kalemi tanımlanmamış!</strong> Önce Kalem Ayarları sekmesinden prim kalemleri ekleyin.';
+                primInfo.style.color = '#d63384';
+            } else {
+                primInfo.innerHTML = `<strong>Tanımlı Prim Kalemleri:</strong> ${primItems.map(item => item.name).join(', ')}`;
+                primInfo.style.color = '#198754';
+            }
+            
+            // Aktivasyon kalemleri bilgisi
+            const aktivasyonInfo = document.getElementById('aktivasyonItemsInfo');
+            if (aktivasyonItems.length === 0) {
+                aktivasyonInfo.innerHTML = '<strong>⚠️ Henüz aktivasyon kalemi tanımlanmamış!</strong> Önce Kalem Ayarları sekmesinden aktivasyon kalemleri ekleyin.';
+                aktivasyonInfo.style.color = '#d63384';
+            } else {
+                aktivasyonInfo.innerHTML = `<strong>Tanımlı Aktivasyon Kalemleri:</strong> ${aktivasyonItems.map(item => item.name).join(', ')}`;
+                aktivasyonInfo.style.color = '#198754';
+            }
+            
+            // Kalem seçim listelerini güncelle
+            updateItemSelectionLists();
+        }
+        
+        // Kalem seçim listelerini güncelleme
+        function updateItemSelectionLists() {
+            const primItems = itemDefinitions.filter(item => item.type === 'prim');
+            const aktivasyonItems = itemDefinitions.filter(item => item.type === 'aktivasyon');
+            
+            // Prim kalemi seçim listesi
+            const primSelect = document.getElementById('selectedPrimItem');
+            const currentPrimValue = primSelect.value;
+            primSelect.innerHTML = '<option value="">Prim kalemi seç</option>';
+            primItems.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = item.name;
+                if (item.id == currentPrimValue) option.selected = true;
+                primSelect.appendChild(option);
+            });
+            
+            // Aktivasyon kalemi seçim listesi
+            const aktivasyonSelect = document.getElementById('selectedAktivasyonItem');
+            const currentAktivasyonValue = aktivasyonSelect.value;
+            aktivasyonSelect.innerHTML = '<option value="">Aktivasyon kalemi seç</option>';
+            aktivasyonItems.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = item.name;
+                if (item.id == currentAktivasyonValue) option.selected = true;
+                aktivasyonSelect.appendChild(option);
+            });
+        }
+        
+        // Yıl seçeneklerini ayarlama
+        function setupYearOptions() {
+            const yearSelect = document.getElementById('reportYear');
+            const currentYear = new Date().getFullYear();
+            
+            for (let year = currentYear - 5; year <= currentYear + 2; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === currentYear) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+        }
+        
+        // Gelişmiş veri eşleştirme fonksiyonu
+        function matchDealerCode(searchCode, dataCode) {
+            if (!searchCode || !dataCode) return false;
+            
+            // String'e çevir ve temizle
+            const search = searchCode.toString().trim().toLowerCase();
+            const data = dataCode.toString().trim().toLowerCase();
+            
+            // Tam eşleşme
+            if (search === data) return true;
+            
+            // Sayısal eşleşme
+            if (!isNaN(search) && !isNaN(data)) {
+                return parseFloat(search) === parseFloat(data);
+            }
+            
+            // Kısmi eşleşme (başlangıç)
+            if (search.startsWith(data) || data.startsWith(search)) return true;
+            
+            return false;
+        }
+        
+        // Debug raporu
+        function debugReport() {
+            const dealerCode = document.getElementById('searchDealerCode').value.trim();
+            
+            if (!dealerCode) {
+                alert('Lütfen bayi kodu girin!');
+                return;
+            }
+            
+            console.clear();
+            console.log('=== DETAYLI DEBUG RAPORU ===');
+            console.log('Aranan Bayi Kodu:', dealerCode, '(tip:', typeof dealerCode, ')');
+            
+            // Bayi bilgisi kontrolü
+            const dealer = dealers.find(d => matchDealerCode(dealerCode, d.code));
+            console.log('Bulunan Bayi:', dealer);
+            
+            // Prim verileri analizi
+            console.log('\n--- PRIM VERİLERİ ANALİZİ ---');
+            console.log('Toplam Prim Kayıtları:', primData.length);
+            
+            const matchingPrimData = primData.filter(item => matchDealerCode(dealerCode, item.dealerCode));
+            console.log('Eşleşen Prim Kayıtları:', matchingPrimData.length);
+            console.log('Eşleşen Prim Verileri:', matchingPrimData);
+            
+            // Aktivasyon verileri analizi
+            console.log('\n--- AKTİVASYON VERİLERİ ANALİZİ ---');
+            console.log('Toplam Aktivasyon Kayıtları:', aktivasyonData.length);
+            
+            const matchingAktivasyonData = aktivasyonData.filter(item => matchDealerCode(dealerCode, item.dealerCode));
+            console.log('Eşleşen Aktivasyon Kayıtları:', matchingAktivasyonData.length);
+            console.log('Eşleşen Aktivasyon Verileri:', matchingAktivasyonData);
+            
+            // Tüm bayi kodlarını listele
+            console.log('\n--- TÜM BAYİ KODLARI ---');
+            console.log('Prim verilerindeki bayi kodları:');
+            primData.forEach((item, index) => {
+                console.log(`${index + 1}: "${item.dealerCode}" (tip: ${typeof item.dealerCode})`);
+            });
+            
+            console.log('\nAktivasyon verilerindeki bayi kodları:');
+            aktivasyonData.forEach((item, index) => {
+                console.log(`${index + 1}: "${item.dealerCode}" (tip: ${typeof item.dealerCode})`);
+            });
+            
+            // Sonuç mesajı
+            const container = document.getElementById('reportResults');
+            container.innerHTML = `
+                <div class="debug-info">
+                    <h3>🔍 Debug Raporu Tamamlandı</h3>
+                    <p><strong>Aranan Bayi:</strong> ${dealerCode}</p>
+                    <p><strong>Bayi Bulundu:</strong> ${dealer ? 'Evet' : 'Hayır'}</p>
+                    <p><strong>Eşleşen Prim Kayıtları:</strong> ${matchingPrimData.length}</p>
+                    <p><strong>Eşleşen Aktivasyon Kayıtları:</strong> ${matchingAktivasyonData.length}</p>
+                    <p><strong>Detaylı bilgi için F12 tuşuna basarak konsolu açın.</strong></p>
+                </div>
+            `;
+        }
+        
+        // Rapor oluşturma
+        function generateReport() {
+            const dealerCode = document.getElementById('searchDealerCode').value.trim();
+            const reportType = document.getElementById('reportType').value;
+            const year = document.getElementById('reportYear').value;
+            const month = document.getElementById('reportMonth').value;
+            
+            if (!dealerCode) {
+                alert('Lütfen bayi kodu girin!');
+                return;
+            }
+            
+            // Bayi arama - daha esnek
+            let dealer = dealers.find(d => matchDealerCode(dealerCode, d.code));
+            
+            // Eğer bayi bulunamazsa, veri içinden bayi adını al
+            if (!dealer) {
+                const primRecord = primData.find(item => matchDealerCode(dealerCode, item.dealerCode));
+                const aktivasyonRecord = aktivasyonData.find(item => matchDealerCode(dealerCode, item.dealerCode));
+                
+                if (primRecord || aktivasyonRecord) {
+                    dealer = {
+                        code: dealerCode,
+                        name: (primRecord?.dealerName || aktivasyonRecord?.dealerName || 'Bilinmeyen Bayi'),
+                        salesRep: 'Bilinmiyor',
+                        type: 'Bilinmiyor',
+                        segment: 'Bilinmiyor'
+                    };
+                }
+            }
+            
+            if (!dealer) {
+                // Tüm mevcut bayi kodlarını göster
+                const allPrimCodes = [...new Set(primData.map(item => item.dealerCode))];
+                const allAktivasyonCodes = [...new Set(aktivasyonData.map(item => item.dealerCode))];
+                const allCodes = [...new Set([...allPrimCodes, ...allAktivasyonCodes])];
+                
+                let message = `Bayi kodu "${dealerCode}" bulunamadı!\n\n`;
+                message += `Sistemdeki mevcut bayi kodları:\n`;
+                message += allCodes.slice(0, 10).join(', ');
+                if (allCodes.length > 10) {
+                    message += `\n... ve ${allCodes.length - 10} kod daha`;
+                }
+                
+                alert(message);
+                return;
+            }
+            
+            // Gelişmiş veri eşleştirme ile filtreleme
+            const dealerPrimData = primData.filter(item => matchDealerCode(dealerCode, item.dealerCode));
+            const dealerAktivasyonData = aktivasyonData.filter(item => matchDealerCode(dealerCode, item.dealerCode));
+            
+            // Ay filtresi uygula
+            let filteredPrimData = dealerPrimData;
+            let filteredAktivasyonData = dealerAktivasyonData;
+            
+            if (reportType === 'monthly' && month) {
+                filteredPrimData = dealerPrimData.filter(item => item.year == year && item.month == month);
+                filteredAktivasyonData = dealerAktivasyonData.filter(item => item.year == year && item.month == month);
+            } else if (reportType === 'yearly') {
+                filteredPrimData = dealerPrimData.filter(item => item.year == year);
+                filteredAktivasyonData = dealerAktivasyonData.filter(item => item.year == year);
+            }
+            
+            // Detaylı debug bilgisi
+            console.log('=== RAPOR DEBUG BİLGİSİ ===');
+            console.log('Aranan Bayi Kodu:', dealerCode, '(tip:', typeof dealerCode, ')');
+            console.log('Bulunan Bayi:', dealer);
+            console.log('Toplam Prim Kayıtları:', primData.length);
+            console.log('Toplam Aktivasyon Kayıtları:', aktivasyonData.length);
+            console.log('Bu Bayi İçin Prim Kayıtları:', dealerPrimData.length);
+            console.log('Bu Bayi İçin Aktivasyon Kayıtları:', dealerAktivasyonData.length);
+            console.log('Filtrelenmiş Prim Verileri:', filteredPrimData);
+            console.log('Filtrelenmiş Aktivasyon Verileri:', filteredAktivasyonData);
+            
+            displayReport(dealer, filteredPrimData, filteredAktivasyonData, reportType, year, month);
+        }
+        
+        // Rapor görüntüleme
+        function displayReport(dealer, primData, aktivasyonData, reportType, year, month) {
+            const container = document.getElementById('reportResults');
+            
+            let html = `
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                    <h3>📊 ${reportType === 'monthly' ? 'Aylık' : 'Yıllık'} Rapor</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0;">
+                        <div><strong>Bayi Kodu:</strong> ${dealer.code}</div>
+                        <div><strong>Bayi Adı:</strong> ${dealer.name}</div>
+                        <div><strong>Satış Temsilcisi:</strong> ${dealer.salesRep}</div>
+                        <div><strong>Bayi Tipi:</strong> ${dealer.type}</div>
+                        <div><strong>Segment:</strong> ${dealer.segment}</div>
+                        <div><strong>Rapor Dönemi:</strong> ${year}${month ? ` - ${getMonthName(month)}` : ''}</div>
+                    </div>
+                    <div class="debug-info">
+                        <strong>Veri Durumu:</strong> Prim: ${primData.length} kayıt, Aktivasyon: ${aktivasyonData.length} kayıt bulundu
+                    </div>
+                </div>
+            `;
+            
+            if (primData.length === 0 && aktivasyonData.length === 0) {
+                html += '<div class="error-message">Bu bayi için seçilen dönemde veri bulunamadı!</div>';
+                html += '<div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 10px 0;">';
+                html += '<h4>Sorun Giderme:</h4>';
+                html += '<ul>';
+                html += '<li>Bayi kodunun Excel dosyasındaki ile tam olarak aynı olduğundan emin olun</li>';
+                html += '<li>Seçilen yıl ve ay için veri yüklendiğinden emin olun</li>';
+                html += '<li>Veri Yükleme sekmesindaki "Yüklenen Veriler Özeti" bölümünü kontrol edin</li>';
+                html += '<li>🔍 Debug Bilgisi butonuna tıklayarak detaylı analiz yapın</li>';
+                html += '</ul>';
+                html += '</div>';
+            } else {
+                const primItems = itemDefinitions.filter(item => item.type === 'prim');
+                const aktivasyonItems = itemDefinitions.filter(item => item.type === 'aktivasyon');
+                
+                // Prim verileri tablosu
+                if (primData.length > 0 && primItems.length > 0) {
+                    html += '<div style="margin-top: 20px;">';
+                    html += '<h4 style="background: #e8f5e8; padding: 10px; border-radius: 8px; margin-bottom: 10px;">💰 Prim Verileri</h4>';
+                    html += '<table class="data-table"><thead><tr>';
+                    html += '<th>Yıl/Ay</th>';
+                    
+                    primItems.forEach(item => {
+                        html += `<th>${item.name}</th>`;
+                    });
+                    
+                    html += '<th style="background: #1976d2; color: white;">📊 Aylık Toplam</th>';
+                    html += '</tr></thead><tbody>';
+                    
+                    // Yıllık toplamları hesapla
+                    const yearlyTotals = {};
+                    primItems.forEach(item => {
+                        yearlyTotals[item.id] = 0;
+                    });
+                    
+                    primData.forEach(record => {
+                        html += '<tr>';
+                        html += `<td>${record.year}/${record.month.toString().padStart(2, '0')}</td>`;
+                        
+                        let monthlyTotal = 0;
+                        primItems.forEach(item => {
+                            const value = record.data[`item_${item.id}`] || 0;
+                            html += `<td>${value.toLocaleString('tr-TR')}</td>`;
+                            yearlyTotals[item.id] += value;
+                            monthlyTotal += value;
+                        });
+                        
+                        html += `<td style="background: #e3f2fd; font-weight: bold; color: #1976d2;"><strong>${monthlyTotal.toLocaleString('tr-TR')}</strong></td>`;
+                        html += '</tr>';
+                    });
+                    
+                    // Yıllık toplam satırı ekle
+                    if (reportType === 'yearly' || primData.length > 1) {
+                        // Yıllık genel toplam hesapla
+                        let yearlyGrandTotal = 0;
+                        primItems.forEach(item => {
+                            yearlyGrandTotal += yearlyTotals[item.id];
+                        });
+                        
+                        html += '<tr style="background: #e8f5e8; font-weight: bold; border-top: 2px solid #28a745;">';
+                        html += `<td style="color: #28a745;"><strong>📊 YILLIK TOPLAM</strong></td>`;
+                        
+                        primItems.forEach(item => {
+                            html += `<td style="color: #28a745;"><strong>${yearlyTotals[item.id].toLocaleString('tr-TR')}</strong></td>`;
+                        });
+                        
+                        html += `<td style="background: #28a745; color: white; font-weight: bold;"><strong>${yearlyGrandTotal.toLocaleString('tr-TR')}</strong></td>`;
+                        html += '</tr>';
+                    }
+                    
+                    html += '</tbody></table></div>';
+                }
+                
+                // Aktivasyon verileri tablosu
+                if (aktivasyonData.length > 0 && aktivasyonItems.length > 0) {
+                    html += '<div style="margin-top: 20px;">';
+                    html += '<h4 style="background: #fff3e0; padding: 10px; border-radius: 8px; margin-bottom: 10px;">🎯 Aktivasyon Verileri</h4>';
+                    html += '<table class="data-table"><thead><tr>';
+                    html += '<th>Yıl/Ay</th>';
+                    
+                    aktivasyonItems.forEach(item => {
+                        html += `<th>${item.name}<br><small style="color: #666;">(H/G/%)</small></th>`;
+                    });
+                    
+                    html += '</tr></thead><tbody>';
+                    
+                    // Yıllık toplamları hesapla
+                    const yearlyAktivasyonTotals = {};
+                    aktivasyonItems.forEach(item => {
+                        yearlyAktivasyonTotals[item.id] = {
+                            hedef: 0,
+                            gerceklesen: 0
+                        };
+                    });
+                    
+                    aktivasyonData.forEach(record => {
+                        html += '<tr>';
+                        html += `<td><strong>${record.year}/${record.month.toString().padStart(2, '0')}</strong><br><small>${getMonthName(record.month)}</small></td>`;
+                        
+                        aktivasyonItems.forEach(item => {
+                            const hedef = record.data[`item_${item.id}_hedef`] || 0;
+                            const gerceklesen = record.data[`item_${item.id}_gerceklesen`] || 0;
+                            const basariOrani = hedef > 0 ? ((gerceklesen / hedef) * 100).toFixed(1) : '0.0';
+                            
+                            const color = basariOrani >= 100 ? '#28a745' : basariOrani >= 80 ? '#ffc107' : '#dc3545';
+                            
+                            html += `<td style="text-align: center;">
+                                <div style="font-size: 0.9rem; line-height: 1.3;">
+                                    <div><strong>H:</strong> ${hedef.toLocaleString('tr-TR')}</div>
+                                    <div><strong>G:</strong> ${gerceklesen.toLocaleString('tr-TR')}</div>
+                                    <div style="color: ${color}; font-weight: bold; font-size: 1.1rem; margin-top: 3px;">
+                                        <strong>${basariOrani}%</strong>
+                                    </div>
+                                </div>
+                            </td>`;
+                            
+                            // Yıllık toplama ekle
+                            yearlyAktivasyonTotals[item.id].hedef += hedef;
+                            yearlyAktivasyonTotals[item.id].gerceklesen += gerceklesen;
+                        });
+                        
+                        html += '</tr>';
+                    });
+                    
+                    // Yıllık toplam satırı ekle
+                    if (reportType === 'yearly' || aktivasyonData.length > 1) {
+                        html += '<tr style="background: #fff3e0; font-weight: bold; border-top: 2px solid #ff9800;">';
+                        html += `<td style="color: #ff9800;"><strong>📊 YILLIK TOPLAM</strong></td>`;
+                        
+                        aktivasyonItems.forEach(item => {
+                            const totalHedef = yearlyAktivasyonTotals[item.id].hedef;
+                            const totalGerceklesen = yearlyAktivasyonTotals[item.id].gerceklesen;
+                            const totalBasariOrani = totalHedef > 0 ? ((totalGerceklesen / totalHedef) * 100).toFixed(1) : '0.0';
+                            
+                            const totalColor = totalBasariOrani >= 100 ? '#28a745' : totalBasariOrani >= 80 ? '#ffc107' : '#dc3545';
+                            
+                            html += `<td style="text-align: center; color: #ff9800;">
+                                <div style="font-size: 0.9rem; line-height: 1.3;">
+                                    <div><strong>H:</strong> ${totalHedef.toLocaleString('tr-TR')}</div>
+                                    <div><strong>G:</strong> ${totalGerceklesen.toLocaleString('tr-TR')}</div>
+                                    <div style="color: ${totalColor}; font-weight: bold; font-size: 1.1rem; margin-top: 3px;">
+                                        <strong>${totalBasariOrani}%</strong>
+                                    </div>
+                                </div>
+                            </td>`;
+                        });
+                        
+                        html += '</tr>';
+                    }
+                    
+                    html += '</tbody></table></div>';
+                }
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Ay adını getirme
+        function getMonthName(monthNum) {
+            const months = [
+                '', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+                'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+            ];
+            return months[parseInt(monthNum)];
+        }
+        
+        // Raporu Excel'e aktarma
+        function exportReport() {
+            const reportResults = document.getElementById('reportResults');
+            if (!reportResults.innerHTML.trim()) {
+                alert('Önce bir rapor oluşturun!');
+                return;
+            }
+            
+            const table = reportResults.querySelector('table');
+            if (!table) {
+                alert('Aktarılacak veri bulunamadı!');
+                return;
+            }
+            
+            const wb = XLSX.utils.table_to_book(table);
+            const dealerCode = document.getElementById('searchDealerCode').value;
+            const fileName = `Bayi_Raporu_${dealerCode}_${new Date().toISOString().split('T')[0]}.xlsx`;
+            
+            XLSX.writeFile(wb, fileName);
+        }
+        
+        // Sistem sıfırlama
+        function performReset() {
+            const password = document.getElementById('resetPassword').value;
+            const correctPassword = 'BTR';
+            
+            if (password !== correctPassword) {
+                showMessage('resetMessage', 'Hatalı şifre! Lütfen doğru şifreyi girin.', 'error');
+                document.getElementById('resetPassword').value = '';
+                return;
+            }
+            
+            if (!confirm('TÜM VERİLER SİLİNECEK! Bu işlemi gerçekleştirmek istediğinizden emin misiniz?')) {
+                return;
+            }
+            
+            if (!confirm('SON UYARI: Bu işlem geri alınamaz! Devam etmek istediğinizden emin misiniz?')) {
+                return;
+            }
+            
+            try {
+                // Tüm verileri sil
+                localStorage.removeItem('dealers');
+                localStorage.removeItem('primData');
+                localStorage.removeItem('aktivasyonData');
+                localStorage.removeItem('itemDefinitions');
+                
+                // Değişkenleri sıfırla
+                dealers = [];
+                primData = [];
+                aktivasyonData = [];
+                itemDefinitions = [
+                    { id: 1, name: 'Temel Prim', type: 'prim' },
+                    { id: 2, name: 'Performans Primi', type: 'prim' },
+                    { id: 3, name: 'Yeni Müşteri Aktivasyonu', type: 'aktivasyon' },
+                    { id: 4, name: 'Ürün Aktivasyonu', type: 'aktivasyon' }
+                ];
+                localStorage.setItem('itemDefinitions', JSON.stringify(itemDefinitions));
+                dealerExcelData = [];
+                primExcelData = [];
+                aktivasyonExcelData = [];
+                
+                // Yetkili girişini de sıfırla
+                isAdminLoggedIn = false;
+                localStorage.setItem('isAdminLoggedIn', 'false');
+                
+                // Sayfayı yenile
+                loadDealers();
+                setupItemsConfig();
+                updateStats();
+                updateItemsInfo();
+                
+                // Form alanlarını temizle
+                document.getElementById('resetPassword').value = '';
+                document.getElementById('dealerExcelPreview').innerHTML = '';
+                document.getElementById('primExcelPreview').innerHTML = '';
+                document.getElementById('aktivasyonExcelPreview').innerHTML = '';
+                document.getElementById('reportResults').innerHTML = '';
+                document.getElementById('importDealersBtn').style.display = 'none';
+                document.getElementById('importPrimBtn').style.display = 'none';
+                document.getElementById('importAktivasyonBtn').style.display = 'none';
+                
+                // Dosya inputlarını temizle
+                document.getElementById('dealerExcelFile').value = '';
+                document.getElementById('primExcelFile').value = '';
+                document.getElementById('aktivasyonExcelFile').value = '';
+                
+                // Veri özetini yenile
+                refreshDataOverview();
+                
+                // Admin durumunu güncelle
+                updateAdminStatus();
+                applyPermissions();
+                
+                showMessage('resetMessage', '✅ Sistem başarıyla sıfırlandı! Tüm veriler silindi ve personel yetkilerine dönüldü.', 'success');
+                
+                // 3 saniye sonra raporlama sekmesine dön
+                setTimeout(() => {
+                    showTab('reports');
+                    document.querySelectorAll('.tab')[3].click();
+                }, 3000);
+                
+            } catch (error) {
+                showMessage('resetMessage', 'Sıfırlama sırasında bir hata oluştu: ' + error.message, 'error');
+            }
+        }
+        
+        // Bayi kodları listesini güncelleme
+        function updateDealerCodesList() {
+            const datalist = document.getElementById('dealerCodesList');
+            const allPrimCodes = [...new Set(primData.map(item => item.dealerCode))];
+            const allAktivasyonCodes = [...new Set(aktivasyonData.map(item => item.dealerCode))];
+            const allDealerCodes = [...new Set(dealers.map(d => d.code))];
+            const allCodes = [...new Set([...allDealerCodes, ...allPrimCodes, ...allAktivasyonCodes])];
+            
+            datalist.innerHTML = '';
+            allCodes.sort().forEach(code => {
+                const option = document.createElement('option');
+                option.value = code;
+                datalist.appendChild(option);
+            });
+        }
+        
+        // Tüm bayi kodlarını gösterme
+        function showAllDealerCodes() {
+            const allPrimCodes = [...new Set(primData.map(item => item.dealerCode))];
+            const allAktivasyonCodes = [...new Set(aktivasyonData.map(item => item.dealerCode))];
+            const allDealerCodes = [...new Set(dealers.map(d => d.code))];
+            const allCodes = [...new Set([...allDealerCodes, ...allPrimCodes, ...allAktivasyonCodes])];
+            
+            const container = document.getElementById('reportResults');
+            
+            let html = '<div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 20px;">';
+            html += '<h3>📋 Sistemdeki Tüm Bayi Kodları</h3>';
+            
+            if (allCodes.length === 0) {
+                html += '<p>Henüz hiç bayi kodu bulunamadı. Önce veri yükleyin.</p>';
+            } else {
+                html += `<p><strong>Toplam ${allCodes.length} bayi kodu bulundu:</strong></p>`;
+                html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 15px;">';
+                
+                allCodes.sort().forEach(code => {
+                    const hasDealer = dealers.find(d => d.code === code);
+                    const hasPrim = primData.find(p => p.dealerCode === code);
+                    const hasAktivasyon = aktivasyonData.find(a => a.dealerCode === code);
+                    
+                    let badges = '';
+                    if (hasDealer) badges += '<span style="background: #28a745; color: white; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; margin-left: 5px;">👤</span>';
+                    if (hasPrim) badges += '<span style="background: #17a2b8; color: white; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; margin-left: 5px;">💰</span>';
+                    if (hasAktivasyon) badges += '<span style="background: #ffc107; color: black; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; margin-left: 5px;">🎯</span>';
+                    
+                    html += `<div style="background: white; padding: 10px; border-radius: 5px; border: 1px solid #dee2e6; cursor: pointer;" onclick="document.getElementById('searchDealerCode').value='${code}'">${code}${badges}</div>`;
+                });
+                
+                html += '</div>';
+                html += '<div style="margin-top: 15px; font-size: 0.9rem; color: #6c757d;">';
+                html += '<p><strong>Açıklama:</strong></p>';
+                html += '<p>👤 Bayi bilgisi mevcut | 💰 Prim verisi mevcut | 🎯 Aktivasyon verisi mevcut</p>';
+                html += '<p><em>Bayi koduna tıklayarak arama kutusuna otomatik ekleyebilirsiniz.</em></p>';
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        // Veri silme fonksiyonları
+        function updateDeleteItemsList() {
+            const dataType = document.getElementById('deleteDataType').value;
+            const itemSelect = document.getElementById('deleteItemSelect');
+            
+            itemSelect.innerHTML = '<option value="">Kalem seç</option>';
+            
+            if (!dataType) {
+                itemSelect.innerHTML = '<option value="">Önce veri tipi seç</option>';
+                return;
+            }
+            
+            const items = itemDefinitions.filter(item => item.type === dataType);
+            
+            if (items.length === 0) {
+                itemSelect.innerHTML = '<option value="">Bu tipte kalem bulunamadı</option>';
+                return;
+            }
+            
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = item.name;
+                itemSelect.appendChild(option);
+            });
+        }
+        
+        function previewDataForDeletion() {
+            const dataType = document.getElementById('deleteDataType').value;
+            const itemId = document.getElementById('deleteItemSelect').value;
+            const year = document.getElementById('deleteYear').value;
+            const month = document.getElementById('deleteMonth').value;
+            
+            if (!dataType || !itemId || !year || !month) {
+                showMessage('deleteMessage', 'Lütfen tüm alanları doldurun!', 'error');
+                return;
+            }
+            
+            const selectedItem = itemDefinitions.find(item => item.id == itemId);
+            if (!selectedItem) {
+                showMessage('deleteMessage', 'Seçilen kalem bulunamadı!', 'error');
+                return;
+            }
+            
+            // Silinecek verileri bul
+            let dataToDelete = [];
+            let affectedRecords = [];
+            
+            if (dataType === 'prim') {
+                // Prim verilerinde bu kalem ve döneme sahip kayıtları bul
+                primData.forEach((record, index) => {
+                    if (record.year == year && record.month == month) {
+                        const itemKey = `item_${itemId}`;
+                        if (record.data[itemKey] !== undefined) {
+                            dataToDelete.push({
+                                index: index,
+                                dealerCode: record.dealerCode,
+                                dealerName: record.dealerName,
+                                value: record.data[itemKey],
+                                type: 'prim'
+                            });
+                            affectedRecords.push(record);
+                        }
+                    }
+                });
+            } else if (dataType === 'aktivasyon') {
+                // Aktivasyon verilerinde bu kalem ve döneme sahip kayıtları bul
+                aktivasyonData.forEach((record, index) => {
+                    if (record.year == year && record.month == month) {
+                        const hedefKey = `item_${itemId}_hedef`;
+                        const gerceklesenKey = `item_${itemId}_gerceklesen`;
+                        if (record.data[hedefKey] !== undefined || record.data[gerceklesenKey] !== undefined) {
+                            dataToDelete.push({
+                                index: index,
+                                dealerCode: record.dealerCode,
+                                dealerName: record.dealerName,
+                                hedef: record.data[hedefKey] || 0,
+                                gerceklesen: record.data[gerceklesenKey] || 0,
+                                type: 'aktivasyon'
+                            });
+                            affectedRecords.push(record);
+                        }
+                    }
+                });
+            }
+            
+            // Önizleme göster
+            const preview = document.getElementById('deletePreview');
+            
+            if (dataToDelete.length === 0) {
+                preview.innerHTML = `
+                    <div style="background: #fff3cd; padding: 15px; border-radius: 8px; border: 1px solid #ffeaa7;">
+                        <h4 style="color: #856404;">⚠️ Silinecek Veri Bulunamadı</h4>
+                        <p style="color: #856404;">
+                            <strong>${selectedItem.name}</strong> kalemi için <strong>${year}/${month}</strong> döneminde veri bulunamadı.
+                        </p>
+                    </div>
+                `;
+                document.getElementById('confirmDeleteBtn').style.display = 'none';
+                return;
+            }
+            
+            let html = `
+                <div style="background: #f8d7da; padding: 20px; border-radius: 8px; border: 1px solid #f5c6cb; margin-top: 15px;">
+                    <h4 style="color: #721c24;">🗑️ Silinecek Veriler Önizlemesi</h4>
+                    <div style="margin-bottom: 15px;">
+                        <strong>Kalem:</strong> ${selectedItem.name}<br>
+                        <strong>Dönem:</strong> ${year}/${month} (${getMonthName(month)})<br>
+                        <strong>Etkilenecek Bayi Sayısı:</strong> ${dataToDelete.length}
+                    </div>
+                    
+                    <div style="max-height: 300px; overflow-y: auto; background: white; padding: 15px; border-radius: 5px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Bayi Kodu</th>
+                                    <th>Bayi Adı</th>
+            `;
+            
+            if (dataType === 'prim') {
+                html += '<th>Silinecek Prim Tutarı</th>';
+            } else {
+                html += '<th>Silinecek Hedef</th><th>Silinecek Gerçekleşen</th>';
+            }
+            
+            html += '</tr></thead><tbody>';
+            
+            dataToDelete.forEach(item => {
+                html += `
+                    <tr>
+                        <td>${item.dealerCode}</td>
+                        <td>${item.dealerName || 'Bilinmiyor'}</td>
+                `;
+                
+                if (dataType === 'prim') {
+                    html += `<td style="color: #dc3545; font-weight: bold;">${item.value.toLocaleString('tr-TR')}</td>`;
+                } else {
+                    html += `
+                        <td style="color: #dc3545; font-weight: bold;">${item.hedef.toLocaleString('tr-TR')}</td>
+                        <td style="color: #dc3545; font-weight: bold;">${item.gerceklesen.toLocaleString('tr-TR')}</td>
+                    `;
+                }
+                
+                html += '</tr>';
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                    </div>
+                    
+                    <div style="background: #721c24; color: white; padding: 10px; border-radius: 5px; margin-top: 15px;">
+                        <strong>⚠️ UYARI:</strong> Bu işlem geri alınamaz! Yukarıdaki veriler kalıcı olarak silinecektir.
+                    </div>
+                </div>
+            `;
+            
+            preview.innerHTML = html;
+            document.getElementById('confirmDeleteBtn').style.display = 'inline-block';
+            
+            showMessage('deleteMessage', `${dataToDelete.length} kayıt silinmeye hazır. Önizlemeyi kontrol edin ve emin iseniz "Seçilen Verileri Sil" butonuna tıklayın.`, 'success');
+        }
+        
+        function deleteSelectedData() {
+            const dataType = document.getElementById('deleteDataType').value;
+            const itemId = document.getElementById('deleteItemSelect').value;
+            const year = document.getElementById('deleteYear').value;
+            const month = document.getElementById('deleteMonth').value;
+            
+            if (!dataType || !itemId || !year || !month) {
+                showMessage('deleteMessage', 'Lütfen tüm alanları doldurun!', 'error');
+                return;
+            }
+            
+            const selectedItem = itemDefinitions.find(item => item.id == itemId);
+            if (!selectedItem) {
+                showMessage('deleteMessage', 'Seçilen kalem bulunamadı!', 'error');
+                return;
+            }
+            
+            // Son onay
+            if (!confirm(`"${selectedItem.name}" kalemi için ${year}/${month} dönemindeki TÜM VERİLER silinecek!\n\nBu işlem geri alınamaz. Devam etmek istediğinizden emin misiniz?`)) {
+                return;
+            }
+            
+            let deletedCount = 0;
+            let cleanedRecords = 0;
+            
+            try {
+                if (dataType === 'prim') {
+                    // Prim verilerinden sil
+                    primData.forEach(record => {
+                        if (record.year == year && record.month == month) {
+                            const itemKey = `item_${itemId}`;
+                            if (record.data[itemKey] !== undefined) {
+                                delete record.data[itemKey];
+                                deletedCount++;
+                                
+                                // Eğer bu kayıtta başka kalem verisi kalmadıysa kaydı tamamen sil
+                                if (Object.keys(record.data).length === 0) {
+                                    cleanedRecords++;
+                                }
+                            }
+                        }
+                    });
+                    
+                    // Boş kalan kayıtları temizle
+                    primData = primData.filter(record => Object.keys(record.data).length > 0);
+                    localStorage.setItem('primData', JSON.stringify(primData));
+                    
+                } else if (dataType === 'aktivasyon') {
+                    // Aktivasyon verilerinden sil
+                    aktivasyonData.forEach(record => {
+                        if (record.year == year && record.month == month) {
+                            const hedefKey = `item_${itemId}_hedef`;
+                            const gerceklesenKey = `item_${itemId}_gerceklesen`;
+                            
+                            if (record.data[hedefKey] !== undefined || record.data[gerceklesenKey] !== undefined) {
+                                delete record.data[hedefKey];
+                                delete record.data[gerceklesenKey];
+                                deletedCount++;
+                                
+                                // Eğer bu kayıtta başka kalem verisi kalmadıysa kaydı tamamen sil
+                                if (Object.keys(record.data).length === 0) {
+                                    cleanedRecords++;
+                                }
+                            }
+                        }
+                    });
+                    
+                    // Boş kalan kayıtları temizle
+                    aktivasyonData = aktivasyonData.filter(record => Object.keys(record.data).length > 0);
+                    localStorage.setItem('aktivasyonData', JSON.stringify(aktivasyonData));
+                }
+                
+                // Başarı mesajı
+                let message = `✅ Silme işlemi tamamlandı!\n`;
+                message += `• ${deletedCount} kalem verisi silindi\n`;
+                if (cleanedRecords > 0) {
+                    message += `• ${cleanedRecords} boş kayıt temizlendi\n`;
+                }
+                message += `• Kalem: ${selectedItem.name}\n`;
+                message += `• Dönem: ${year}/${month}`;
+                
+                showMessage('deleteMessage', message, 'success');
+                
+                // Formu temizle
+                document.getElementById('deleteDataType').value = '';
+                document.getElementById('deleteItemSelect').innerHTML = '<option value="">Önce veri tipi seçin</option>';
+                document.getElementById('deleteYear').value = '';
+                document.getElementById('deleteMonth').value = '';
+                document.getElementById('deletePreview').innerHTML = '';
+                document.getElementById('confirmDeleteBtn').style.display = 'none';
+                
+                // İstatistikleri güncelle
+                updateStats();
+                refreshDataOverview();
+                updateDealerCodesList();
+                
+            } catch (error) {
+                showMessage('deleteMessage', 'Silme işlemi sırasında hata oluştu: ' + error.message, 'error');
+            }
+        }
+        
+        // Mesaj gösterme
+        function showMessage(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            const className = type === 'success' ? 'success-message' : 'error-message';
+            container.innerHTML = `<div class="${className}">${message}</div>`;
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96b613803001613b',t:'MTc1NDU2MjM5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
